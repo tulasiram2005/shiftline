@@ -1,4 +1,4 @@
-import {sums,best,choose,compare,mean} from './model.mjs'
+import {sums,best,choose,breakpoint,compare,mean} from './model.mjs'
 const $=id=>document.getElementById(id)
 const time=i=>String(i+6).padStart(2,'0')+':00'
 const shift=i=>time(i)+'–'+time(i+3)
@@ -57,6 +57,15 @@ function render(){
   $('shift').textContent=shift(i)
   $('type').textContent=d.work?'Workday':'Day off'
   $('volume').textContent=fmt(sums(d.p)[i])
+  const threshold=breakpoint(d)
+  const jump=$('switch')
+  jump.disabled=threshold===null
+  jump.textContent=threshold===null?'Same shift at every weight':
+    r>=threshold?'Return to forecast peak':'First change at '+threshold+'% →'
+  jump.onclick=()=>{
+    $('risk').value=r>=threshold?0:threshold
+    render()
+  }
   $('weight').textContent=r+'%'
   $('actual').hidden=!revealed
   $('reveal').textContent=revealed?'Hide actuals':'Reveal actuals'
@@ -102,5 +111,6 @@ async function start(){
 }
 start().catch(()=>{
   $('status').hidden=false
+  $('content').hidden=true
   $('status').textContent='Could not load the replay. Check your connection and reload.'
 })

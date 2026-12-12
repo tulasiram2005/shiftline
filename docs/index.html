@@ -17,8 +17,8 @@
 <div aria-live="polite">Suggested shift<h2 id="shift"></h2><b id="volume"></b> forecast rentals</div>
 <div class="control"><div class="row"><label for="risk">Risk weight</label><output for="risk" id="weight"></output></div>
 <input id="risk" type="range" min="0" max="100" value="0">
-<div class="row small"><span>Peak demand</span><span>Lower risk</span></div>
-<p id="changed"></p></div>
+<div class="row small"><span>Peak demand</span><span>Tail risk</span></div>
+<p id="changed"></p><button id="switch"></button></div>
 <button id="reveal" aria-pressed="false">Reveal actuals</button>
 </div>
 <div class="plot"><div class="row"><h3>Hourly rentals</h3><span id="type"></span></div>
@@ -34,7 +34,7 @@
 </section>
 <section id="method"><h2>How it works</h2>
 <p>One team has three consecutive hours between 06:00 and 22:00. Choose the shift that overlaps the most rentals. Rental counts are a proxy for activity. They tell us nothing directly about staffing needs, unmet demand or the effect of adding staff.</p>
-<p>A gradient-boosted model uses the calendar and previous rentals. The shaded range uses earlier errors for each hour and day type. Higher risk weights favor shifts with smaller gaps in the worst fifth of simulated outcomes. At 50%, the average gap increased on this sample. The slider is an experiment.</p>
+<p>A gradient-boosted model uses the calendar and previous rentals. The shaded range uses earlier errors for each hour and day type. Higher risk weights favor shifts with smaller gaps in the worst fifth of simulated outcomes. At 50%, the average gap increased on this sample. The slider is an experiment. “First change” jumps to the smallest whole percentage that moves the shift away from the forecast peak.</p>
 <p>Each gap counts rentals in the busiest observed shift minus rentals in the chosen shift. Worst 20% averages each strategy’s largest gaps. Best picks include ties. The fixed shift comes from training data. Missing hours last week use earlier matching weekdays.</p>
 <p>October 29 and 30 lack full observations. All times are local. This replay uses published history and cannot schedule tomorrow’s team.</p>
 <a href="https://github.com/tulasiram2005/shiftline">Code and evaluation</a> · <a href="data.json" download>Download replay data</a>

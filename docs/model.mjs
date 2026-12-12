@@ -19,3 +19,16 @@ export function compare(days,risk){
     return {name,avg:mean(gaps),worst:mean(gaps.slice(0,Math.ceil(days.length/5))),hits:gaps.filter(n=>!n).length}
   })
 }
+
+// Earliest whole percentage where the forecast peak loses to another window.
+export function breakpoint(d){
+  const start=choose(d,0)
+  if(choose(d,100)===start) return null
+  let lo=0,hi=100
+  while(hi-lo>1){
+    const mid=Math.floor((lo+hi)/2)
+    if(choose(d,mid)===start) lo=mid
+    else hi=mid
+  }
+  return hi
+}
