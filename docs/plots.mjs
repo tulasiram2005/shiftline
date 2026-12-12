@@ -23,13 +23,14 @@ export function intervalPlot(lo,hi,estimate){
   const x=v=>width/2+v/max*(width/2-30)
   line(8,54,width-8,54)
   line(x(0),26,x(0),78,'#29463f',1.5)
-  label(x(0),18,'0')
+  label(x(0),37,'0')
+  label(x(estimate),15,estimate.toFixed(1))
   line(x(lo),54,x(hi),54,'#00705d',5)
   for(const v of [lo,hi]){
     line(x(v),44,x(v),64,'#00705d',2)
     label(x(v),82,v.toFixed(1))
   }
   add('circle',{cx:x(estimate),cy:54,r:7,fill:'#133d34',stroke:'white','stroke-width':2})
-  label(0,107,'Matching days','start')
-  label(width,107,'Forecast','end')
+  label(0,107,width<330?'← Matching days':'← Favors matching days','start')
+  label(width,107,width<330?'Forecast →':'Favors forecast →','end')
 }

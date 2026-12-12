@@ -7,11 +7,12 @@ Use [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-
 | Option | Decision for this workload |
 |---|---|
 | GitHub Pages + Actions | Active. Co-locate versioned forecasts, source, tests, retraining and releases. |
-| Vercel, Netlify or Cloudflare Pages | Alternatives if we need configurable response headers or deploy previews. Publish only docs after the tests. Preserve relative URLs and JSON and module MIME types. |
+| Vercel Hobby | [Public mirror](https://shiftline-mu.vercel.app/) with response headers and Git-based updates. |
+| Netlify or Cloudflare Pages | Alternatives if we need configurable response headers or deploy previews. Publish only docs after the tests. Preserve relative URLs and JSON and module MIME types. |
 | Supabase | Consider only if operators need private saved decisions, authentication and row-level access controls. |
 | Render or Railway | Consider for a future authenticated service with on-demand inference. This model forecasts in batches. |
 
-Only GitHub was provisioned for this release. Before any migration, recheck current free allowances and hard spending limits. Reject plans requiring payment, auto-billing or a temporary credit. Keep the validated Pages version until the replacement passes parity tests.
+The Vercel Hobby mirror uses the linked Shiftline repository with docs as its static root. Git pushes to main can publish there independently of the Pages verification workflow. Use Pages as the gated release and check both hosts after changes. Before any migration, recheck current free allowances and hard spending limits. Reject plans requiring payment, auto-billing or a temporary credit. Keep the validated Pages version until the replacement passes parity tests.
 
 ## Release procedure
 

@@ -33,3 +33,5 @@ details{overflow-x:auto}
 #difference{display:flex;align-items:center;flex-wrap:wrap;column-gap:4px}
 #delta{font-size:16px;margin-left:auto}
 }
+.context{padding:16px 20px;margin-top:16px;border-left:4px solid var(--green);background:var(--ice);font-size:15px}
+.context b{display:block;margin-bottom:4px}

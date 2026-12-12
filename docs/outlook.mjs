@@ -61,6 +61,20 @@ function render(reset=false){
   set('count',fmt(a[i]))
   set('daytype',new Date(day+'T12:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:tz}))
   set('baseline','Last 8 '+$('daytype').textContent+'s')
+  const matching=Object.entries(data.replay).filter(([key])=>
+    key<=d.through&&new Date(key).getUTCDay()===new Date(day).getUTCDay()).slice(-8)
+  const average=key=>matching.reduce((total,[,row])=>total+sums(row[key])[i],0)/matching.length
+  $('bias').hidden=matching.length!==8
+  if(matching.length===8){
+    const error=Math.round(average('p')-average('actual'))
+    const tag=document.createElement('b')
+    tag.textContent='Recent forecast check'
+    const history=document.createElement('span')
+    history.textContent='For '+shift(i)+' on the last 8 '+$('daytype').textContent+'s through '+label(matching.at(-1)[0])+
+      ', the model averaged '+fmt(Math.round(average('p')))+' starts against '+fmt(Math.round(average('actual')))+
+      ' observed. '+(error?'It ran '+fmt(Math.abs(error))+(error<0?' low':' high')+' on average.':'The averages matched after rounding.')
+    $('bias').replaceChildren(tag,history)
+  }
   set('altTotal',fmt(a[j]))
   set('delta',a[j]===a[i]?'Matches the peak':fmt(a[i]-a[j])+' fewer starts')
   set('issued','Issued '+label(d.issued)+' using trips through '+label(d.through))

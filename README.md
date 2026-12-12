@@ -1,6 +1,6 @@
 # Shiftline
 
-[Open the outlook](https://tulasiram2005.github.io/shiftline/) · [Run history](https://github.com/tulasiram2005/shiftline/actions/workflows/check.yml) · [2012 risk experiment](REPLAY.md) · [Data sources](DATA.md)
+[Vercel](https://shiftline-mu.vercel.app/) · [GitHub Pages](https://tulasiram2005.github.io/shiftline/) · [Run history](https://github.com/tulasiram2005/shiftline/actions/workflows/check.yml) · [2012 risk experiment](REPLAY.md) · [Data sources](DATA.md)
 
 Choose a three-hour window to observe activity across Washington's Capital Bikeshare network. Compare your preferred shift with a forecast of trip starts. Then check how past choices held up against a simple weekday rule.
 

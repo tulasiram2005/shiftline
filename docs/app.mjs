@@ -77,6 +77,7 @@ function render(){
     `Observed ${fmt(a[i])} · Best ${shift(j)} · Gap ${fmt(a[j]-a[i])} rentals`:
     `Forecast peak ${shift(choose(d,0))} · 14 possible three-hour shifts`
   $('capture').hidden=!revealed
+  $('share').textContent=revealed?(100*a[i]/a[j]).toFixed(1)+'% of the busiest shift’s rentals':''
   $('capture').max=a[j]
   $('capture').value=a[i]
   draw(d,i)
