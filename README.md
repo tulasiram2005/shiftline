@@ -1,65 +1,66 @@
 # Shiftline
 
-[Open the interactive replay](https://tulasiram2005.github.io/shiftline/)
+[Open the outlook](https://tulasiram2005.github.io/shiftline/) · [Run history](https://github.com/tulasiram2005/shiftline/actions/workflows/check.yml) · [2012 risk experiment](REPLAY.md) · [Data sources](DATA.md)
 
-When should a single bike-share support team cover a three-hour shift in Washington, DC? Shiftline scores all 14 starts from 06:00 through 19:00. It uses rental volume as an activity proxy. It cannot infer lost trips, actual workload, redistribution needs or causal effects on service.
+Choose a three-hour window to observe activity across Washington's Capital Bikeshare network. Compare your preferred shift with a forecast of trip starts. Then check how past choices held up against a simple weekday rule.
 
-## Try a decision
+The forecast estimates recorded starts between 06:00 and 22:00 Eastern. It cannot measure riders who found no bike, recommend staffing levels or infer the effect of deploying a team. Live station information is contextual. This independent research project has no operator affiliation.
 
-Start on Friday, November 2, 2012. Before revealing outcomes, click **First change at 32%**. The forecast favors 16:00–19:00. Giving more weight to possible bad outcomes moves the shift one hour later. Reveal the counts. The later shift overlaps 1,534 rentals, 47 fewer than the best observed shift. Return to the peak to compare. This example illustrates a switch and was chosen after evaluation.
+## Try it
 
-The contribution is an interactive sensitivity experiment. For every day it finds the first whole risk percentage at which a different shift wins, then lets you audit that switch against history. Demand prediction and scheduling are established fields. Related [bike repositioning research](https://doi.org/10.1016/j.ejtl.2024.100138) considers dispatching trucks. This experiment uses citywide activity and asks how robust a single time window is. No claim of worldwide priority.
+Select a date and compare any of 14 possible shifts. Dark bars with a peak bracket identify the model's busiest three hours. A second bracket marks the alternative. Expand the table for exact numbers. The first issued Sunday, Dec 13, 2026, favored 13:00–16:00 with 2,514 predicted starts. The 16:00–19:00 alternative had 409 fewer predicted starts. Both are estimates.
 
-## Pipeline
+The earlier [risk lab](https://tulasiram2005.github.io/shiftline/replay.html) uses a separate UCI dataset. Its sensitivity slider shows when a forecast-based shift changes under tail risk. The risk setting failed to improve the older sample's average and worst-fifth gaps. The new outlook uses the point forecast.
 
-1. Verify the [UCI archive](DATA.md) by SHA-256 before opening hour.csv. Validate unique keys, hourly bounds, nonnegative totals and rider counts. Pivot 17,379 records onto a daily calendar. Keep missing hours missing.
-2. At the start of each day use calendar variables, trend, hour, yesterday’s profile, the previous week and a trailing 14-day mean with at least five observations. No observed same-day weather, rider classes or target counts enter inference. Assume yesterday's counts are available.
-3. Fit histogram gradient boosting on 511 complete days through May 2012. Freeze the model. Use 122 days in June–September to calibrate hourly absolute residuals separately by workday flag using rank ceil(0.9 × (n + 1)). The band is marginal per hour. Serial dependence and seasonality limit coverage guarantees.
-4. Add each matching calibration day's entire signed error profile to the point forecast, clipping below zero. This keeps within-day errors together. For each window, average its gap to the scenario optimum over its worst ceil(20% × n) scenarios. This empirical tail score approximates CVaR.
-5. Maximize (1 − weight) × predicted rentals − weight × tail score. Break ties toward earlier shifts. Pairwise score differences are linear so the initial winner cannot regain the lead once strictly displaced. Binary search locates the first change and exhaustive tests verify all dates.
-6. Replay each complete day in October–December 2012 with updated lags and frozen parameters. October 29 and 30 lack full profiles. Excluding disruptions can bias results. Compare the training-average best shift and previous week's peak, filling missing weekly hours with the mean of up to eight prior matching weekdays.
-7. Serve only static files from docs. Forecasts are precomputed. Shift optimization, filters and scoring run in the browser. Reveal hides outcomes visually, not cryptographically.
+## December 12, 2026 release
 
-## Held-out results
+The historical comparison is **inconclusive**. Weekend coverage was 86.9% against a 90% target. A prospective test is underway. The [full retraining rehearsal](https://github.com/tulasiram2005/shiftline/actions/runs/48968003678) passed ingestion, evaluation, browser checks, ledger verification and publication.
 
-Gap is the difference between the busiest realized three hours and the chosen shift, in rentals. Each strategy's worst fifth consists of its 18 largest gaps. These can occur on different dates.
+24 official monthly archives from December 2024 through November 2026 contained 13,059,890 included trip records plus 1,672 starts outside their file month. We exclude cross-month starts to keep previous observations stable. These exclusions may undercount activity near month boundaries. The input count covers all hours. Only 16 hours a day enter the model.
 
-| Strategy | Mean gap | Worst fifth | Optimal days / 90 |
-|---|---:|---:|---:|
-| Forecast peak | 52.97 | 225.5 | 49 |
-| 50% risk | 55.76 | 237.0 | 49 |
-| Previous week | 87.61 | 342.2 | 40 |
-| Fixed | 210.80 | 693.1 | 33 |
+| Historical evaluation | Value |
+|---|---:|
+| Scored days, May 10 through Nov 30, 2026 | 205 |
+| Mean gap, model | 133.20 starts |
+| Mean gap, eight matching weekdays | 144.13 starts |
+| Mean hourly absolute error | 238.71 starts |
+| Target 90% hourly range, observed coverage | 89.91% |
+| Monday–Friday coverage, 146 days | 91.14% |
+| Weekend coverage, 59 days | 86.86% |
 
-The risk experiment changed 19 decisions and failed to improve either aggregate gap. The default is the forecast peak. The 50% setting raised mean workday gap from 44.78 to 53.03 and lowered it on 30 days off from 69.33 to 61.20. Subgroups and slider sweeps are exploratory. The interface default was selected after viewing results.
+Gap equals starts in the busiest observed window minus starts in the selected window. Ties choose the earliest. The baseline minus model difference averaged 10.93 starts. An approximate paired 95% interval of −9.31 to 31.84 includes zero. Circular block bootstrap resamples seven consecutive scored days, wrapping at the end, with 3,000 draws. Months are exploratory slices. Weather, outages and events are missing. Undercoverage on weekends matters when using the range.
 
-A paired circular block bootstrap with 10,000 draws and seven scored days per block gives approximate 95% percentile intervals for excess mean gap relative to peak. Weekly is +34.64 [−3.71, 90.80] and the blend is +2.79 [−7.03, 12.43]. Both include zero. Blocks bridge missing dates and wrap year-end. One quarter cannot establish generalization.
+[First release of the ledger](https://github.com/tulasiram2005/shiftline/commit/eaaf6d54559c91da8df7df246bdfeace64e1cfc5) contains 45 forecasts from Dec 13 through Jan 26, committed in Git with a December 12 issue date. Zero prospective outcomes were available on release day. The app reports prospective scores separately when monthly files arrive. The prospective horizon can be longer than in the historical test. Do not extrapolate retrospective results to the ledger.
 
-Hourly MAE is 106.87. The 90% target band covers 90.0% of 1,440 observations, 88.4% on workdays and 93.1% otherwise. Coverage alone says little about interval width. Before operational use, obtain current data and staff workload labels, evaluate across seasons and disruptions, monitor missingness and coverage drift, and validate with operators.
+## Data and model
 
-## Reproduce
+1. Read the official archive listing over HTTPS. Check file size and record SHA-256, publication date, counts and exclusions. Reject changed source entries, missing months, duplicate IDs within files, incomplete hours or unexpected archive layouts. Read only ride IDs and timestamps in memory. Group to hourly counts in Python and query daily profiles in SQLite. Raw inputs stay outside the site.
+2. Refit a histogram gradient boosting regressor each historical month on records published before the 10th. Predict from the 10th through the next 9th. Features include clock hour, weekday, observed US federal holidays, season harmonics and trend. No future observations or measured weather are used. The comparison averages the most recent eight available occurrences of each day of week. Rounding precedes selection.
+3. Calibrate symmetric hourly bands using the first 89 rolling forecast days, Feb 10 through May 9, 2026. Use rank 81 out of 89 absolute errors for each hour. Clip the lower bound at zero. Coverage is empirical and relates to individual hours. It does not guarantee a three-hour total. Fixed calibration can drift.
+4. For a new release, score existing entries when actuals arrive and append only previously unseen future dates through 45 days ahead. First-issued choices persist even if newer data would change them. Git history provides a review trail, without an independent time authority. The browser evaluates shift choices locally.
+5. Fetch current open station reports from GBFS every five minutes while visible. Ignore reports older than 15 minutes. If unavailable, the forecast remains usable. Empty and full counts reflect reporting stations only. No GBFS history is used in evaluation.
 
-Use Python 3.11, Node 22 and Chrome. Run from the repository root.
+## Run and verify
+
+Use Python 3.11+, Chrome and Node 22. Serving the checked-in site requires only the first command.
+
+```sh
+python3 -m http.server 8819 --bind 127.0.0.1 --directory docs
+```
+
+In another terminal run the checks. The last two commands rebuild the outlook and verify the result. A rebuild requires the previous month's official file to have appeared. Use a private temporary cache and remove it before a clean reproduction.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install -r requirements.txt
-OMP_NUM_THREADS=2 python3 train.py
+python3 -m pip install --only-binary=:all: -r requirements.txt
 python3 -m unittest
-python3 uncertainty.py
 node audit.mjs
-python3 -m http.server 8819 --bind 127.0.0.1 --directory docs
+node check.mjs
+npm install --ignore-scripts --no-save playwright@1.66.0
+node browser.cjs
+OMP_NUM_THREADS=2 python3 mobility.py "$(mktemp -d)"
+node check.mjs
 ```
 
-In another terminal run `npm install --ignore-scripts --no-save playwright@1.66.0` and `node browser.cjs`. Pass the public URL as the first argument to test production. To rebuild offline after dependency installation, pass a local copy of the pinned UCI zip to train.py. Review any changes to docs/data.json before publishing. Direct dependencies are pinned. Transitive packages and platform arithmetic may vary.
-
-## Release and security
-
-GitHub Pages publishes main /docs automatically. Replay checks run separately on push and pull request. A failing check does not block a direct push. Test locally first, inspect CI, then verify production. Revert the relevant commit with git revert and push to roll back. This is a historical research tool with no live ingestion or service guarantees.
-
-- No secrets, customer records, cookies, telemetry, remote scripts, paid model calls or write endpoints are needed. Pages and Git history are public. Keep raw files and environment variables out of commits.
-- Render data with textContent and restrict resources with a same-origin CSP. The host controls response headers. The page does not enforce frame restrictions. Avoid introducing authentication or sensitive actions here.
-- Accept only the fixed archive digest. Inspect schema changes and provenance before changing it. Never execute untrusted serialized models. Review generated code, dependency updates and workflow permissions manually.
-- CI uses a read-only token, no persisted checkout credentials and a standard public runner. Keep untrusted pull requests away from secrets. Do not add paid runners or billing-backed integrations.
-- If a credential leaks, revoke it immediately, review access logs and coordinate history cleanup. Removing the current file alone is insufficient.
+See [Operations](OPERATIONS.md) for deployment, incident response and limitations.
