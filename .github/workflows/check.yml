@@ -1,0 +1,17 @@
+name: Replay checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node audit.mjs
+      - run: |
+          npm install --ignore-scripts --no-save playwright@1.66.0
+          python3 -m http.server 8819 --bind 127.0.0.1 --directory docs &
+          node browser.cjs

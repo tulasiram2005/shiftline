@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Shiftline · Bike-share shift planner</title>
+<link rel="stylesheet" href="style.css">
+<header><nav><strong><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 25H7L16 7H22L13 25H19L28 7H35" fill="none" stroke="currentColor" stroke-width="4"/></svg>Shiftline</strong><span>Washington, DC</span><a href="#report">Backtest</a><a href="#method">Method</a></nav></header>
+<main>
+<div class="row intro"><div><h1>Bike-share shift planner</h1>Historical replay · October–December 2012</div>
+<div class="picker"><button id="prev" aria-label="Previous available day">‹</button><select id="date" aria-label="Replay date"></select><button id="next" aria-label="Next available day">›</button></div></div>
+<p id="status" role="status">Loading forecasts…</p>
+<div id="content" hidden>
+<section class="board">
+<div class="plan">
+<div aria-live="polite">Suggested shift<h2 id="shift"></h2><b id="volume"></b> forecast rentals</div>
+<div class="control"><div class="row"><label for="risk">Risk weight</label><output for="risk" id="weight"></output></div>
+<input id="risk" type="range" min="0" max="100" value="0">
+<div class="row small"><span>Peak demand</span><span>Lower risk</span></div>
+<p id="changed"></p></div>
+<button id="reveal" aria-pressed="false">Reveal actuals</button>
+</div>
+<div class="plot"><div class="row"><h3>Hourly rentals</h3><span id="type"></span></div>
+<div class="legend"><span>Forecast</span><span>90% target range</span><span hidden id="actual">Actual</span></div>
+<div id="chart"></div>
+<div id="result" aria-live="polite"></div>
+</div></section>
+<details><summary>Hourly figures and prediction ranges</summary><table><thead><tr><th>Hour</th><th>Forecast</th><th>Range</th><th>Actual</th></tr></thead><tbody id="hours"></tbody></table></details>
+<section id="report"><div class="row"><h2>Backtest</h2><select id="filter" aria-label="Day type"><option value="all">All days</option><option value="1">Workdays</option><option value="0">Days off</option></select></div>
+<p id="summary"></p>
+<table><thead><tr><th>Strategy</th><th>Mean gap</th><th>Worst 20%</th><th>Best picks</th></tr></thead><tbody id="scores"></tbody></table>
+<p id="coverage"></p>
+</section>
+<section id="method"><h2>How it works</h2>
+<p>One team has three consecutive hours between 06:00 and 22:00. Choose the shift that overlaps the most rentals. Rental counts are a proxy for activity. They tell us nothing directly about staffing needs, unmet demand or the effect of adding staff.</p>
+<p>A gradient-boosted model uses the calendar and previous rentals. The shaded range uses earlier errors for each hour and day type. Higher risk weights favor shifts with smaller gaps in the worst fifth of simulated outcomes. At 50%, the average gap increased on this sample. The slider is an experiment.</p>
+<p>Each gap counts rentals in the busiest observed shift minus rentals in the chosen shift. Worst 20% averages each strategy’s largest gaps. Best picks include ties. The fixed shift comes from training data. Missing hours last week use earlier matching weekdays.</p>
+<p>October 29 and 30 lack full observations. All times are local. This replay uses published history and cannot schedule tomorrow’s team.</p>
+<a href="https://github.com/tulasiram2005/shiftline">Code and evaluation</a> · <a href="data.json" download>Download replay data</a>
+</section>
+<footer>Adapted from Hadi Fanaee-T, <a href="https://doi.org/10.24432/C5W894">UCI Bike Sharing</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer>
+</div></main>
+<script type="module" src="app.mjs"></script>
+</html>
