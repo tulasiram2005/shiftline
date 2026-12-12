@@ -1,0 +1,20 @@
+#daytype,#vintage,#issued{font-size:14px}
+#alternative{display:block;width:100%;margin:8px 0}
+#difference{font-size:15px}
+#stale{border-left:4px solid #985010;padding:12px;background:#fff1de;color:#613308}
+.availability{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border:1px solid var(--line);border-radius:12px;background:white}
+#feed{margin:4px 0;color:var(--ink)}
+#evidence{padding:40px 0 0;max-width:880px}
+#evidence h3{margin:24px 0 16px}
+#evidence p{max-width:78ch}
+#results tr:first-child{background:var(--ice);color:var(--green);font-weight:600}
+#ledger td{white-space:nowrap}
+details{overflow-x:auto}
+.legend span:first-child:before{border-top-width:8px}
+@media(max-width:600px){
+.availability{align-items:start;padding:16px;flex-direction:column}
+.plan{gap:16px}
+.legend{column-gap:12px}
+#evidence .row{flex-wrap:wrap}
+#ledger td{font-size:12px}
+}

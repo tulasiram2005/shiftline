@@ -1,17 +1,73 @@
-name: Replay checks
-on: [push, pull_request]
+name: Validate and publish Shiftline
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 13 10,15 * *'
 permissions:
   contents: read
+concurrency:
+  group: shiftline-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  test:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: 2
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: node audit.mjs
       - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --only-binary=:all: -r requirements.txt
+          .venv/bin/python -m unittest
+      - name: Refit on published months and append future dates
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: .venv/bin/python mobility.py "$RUNNER_TEMP/trips"
+      - run: |
+          node audit.mjs
+          node check.mjs
           npm install --ignore-scripts --no-save playwright@1.66.0
           python3 -m http.server 8819 --bind 127.0.0.1 --directory docs &
           node browser.cjs
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          path: docs
+  ledger:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Record only the verified outlook file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" -n github-pages -D "$RUNNER_TEMP/release"
+          tar -xOf "$RUNNER_TEMP/release/artifact.tar" ./outlook.json > docs/outlook.json
+          node check.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/outlook.json
+          git diff --cached --quiet || (git commit -m "Refresh monthly outlook and score first-issued forecasts" && git push origin HEAD:main)
+  publish:
+    needs: [verify, ledger]
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.verify.result == 'success' && (needs.ledger.result == 'success' || needs.ledger.result == 'skipped')
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e
