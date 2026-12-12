@@ -7,7 +7,7 @@
 <title>Shiftline · Washington bike-share outlook</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="outlook.css">
-<header><nav><strong><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 25H7L16 7H22L13 25H19L28 7H35" fill="none" stroke="currentColor" stroke-width="4"/></svg>Shiftline</strong><span>Washington, DC</span><a href="#evidence">Results</a><a href="replay.html">2012 lab</a></nav></header>
+<header><nav><strong><svg width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path d="M1 25H7L16 7H22L13 25H19L28 7H35" fill="none" stroke="currentColor" stroke-width="4"/></svg>Shiftline</strong><span>Washington, DC</span><a href="./" aria-current="page">Outlook</a><a href="replay.html">2012 lab</a><a href="#evidence">Results</a></nav></header>
 <main>
 <p id="loading" role="status">Loading the latest release…</p>
 <div hidden id="outlook">
@@ -16,24 +16,25 @@
 <p id="stale" role="alert" hidden></p>
 <section class="board">
 <div class="plan">
-<div aria-live="polite">Busiest predicted shift<h2 id="pick"></h2><b id="count"></b> expected trip starts</div>
+<div aria-live="polite">Predicted peak · 3 hours<h2 id="pick"></h2><b id="count"></b> trip starts over 3 hours</div>
 <div><label for="alternative">Compare another shift</label><select id="alternative"></select>
-<div id="difference" aria-live="polite"></div></div>
+<div id="difference" aria-live="polite"><b id="altTotal"></b> trip starts<br><strong id="delta"></strong></div></div>
 <div class="small" id="issued"></div>
 </div>
 <div class="plot"><div class="row"><h3>Hourly trip starts</h3><span id="daytype"></span></div>
-<div class="legend"><span>Forecast</span><span>90% target range</span><span>Weekday average</span></div>
+<div class="legend"><span>Forecast</span><span>90% target range</span><span id="baseline">Matching days</span></div>
 <div id="chart"></div>
-<div class="small">Dark bars mark the predicted peak. The bracket marks your comparison.</div>
+<div class="small">Each bar shows one hour. The lower bracket marks your comparison.</div>
 </div></section>
-<details><summary>See all 16 hours and ranges</summary><table><thead><tr><th>Hour</th><th>Forecast</th><th>Range</th><th>Weekday average</th></tr></thead><tbody id="numbers"></tbody></table></details>
+<details><summary>See all 16 hours and ranges</summary><table><thead><tr><th>Hour</th><th>Forecast</th><th>Range</th><th>8-day mean</th></tr></thead><tbody id="numbers"></tbody></table></details>
 <section class="availability"><div><h3>Live station snapshot</h3><div id="feed" role="status">Checking station reports…</div><div class="small">Current conditions only. Station counts do not enter the forecast.</div></div><button id="refresh">Refresh</button></section>
-<section id="evidence"><h2>How well did the shifts line up?</h2>
+<section id="evidence"><h2>Forecast performance</h2>
 <p>For each day, we count how many more trips started during the busiest observed shift than during the recommended one. A smaller gap is better. This measures timing, not lost trips or staffing impact.</p>
 <div class="row"><h3>Historical test</h3><select id="slice" aria-label="Evaluation period"></select></div>
 <p id="details"></p>
-<table><thead><tr><th>Shift strategy</th><th>Average gap in trip starts</th></tr></thead><tbody id="results"></tbody></table>
-<p id="interval"></p><p id="accuracy"></p><p id="groups"></p>
+<div class="evidenceGrid"><div><table><thead><tr><th>Shift strategy</th><th>Average gap in trip starts</th></tr></thead><tbody id="results"></tbody></table>
+<p id="accuracy"></p><p id="groups"></p></div>
+<div class="inference"><h3 id="verdict"></h3><div id="intervalPlot"></div><p id="interval"></p></div></div>
 <h3>Forecast ledger</h3><p id="prospective"></p>
 <details><summary>Inspect first-issued forecasts</summary><table><thead><tr><th>Day</th><th>Issued</th><th>Peak</th><th>Gap</th></tr></thead><tbody id="ledger"></tbody></table></details>
 </section>

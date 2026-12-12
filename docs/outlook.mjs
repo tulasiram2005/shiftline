@@ -1,3 +1,4 @@
+import {intervalPlot} from './plots.mjs'
 import {best,sums} from './model.mjs'
 import {stats,validate} from './metrics.mjs'
 const $=id=>document.getElementById(id)
@@ -32,6 +33,7 @@ function chart(d,peak,other){
     svg.append(el)
   }
   const text=(x,y,s,anchor='middle')=>add('text',{x,y,'text-anchor':anchor,fill:'#395859','font-size':12},s)
+  add('rect',{x:x(peak-.5),y:22,width:3*step,height:y(0)-22,fill:'#d9efe7'})
   for(let i=0;i<=4;i++){
     const v=top*i/4
     add('line',{x1:42,x2:width,y1:y(v),y2:y(v),stroke:'#dee7e4'})
@@ -40,10 +42,10 @@ function chart(d,peak,other){
   text(x(peak+1),11,'Peak')
   add('path',{d:`M${x(peak-.4)} 20v-4h${step*2.8}v4`,stroke:'#00564a',fill:'none'})
   const points=a=>a.map((v,i)=>[x(i),y(v)])
-  add('polygon',{points:points(high).concat(points(low).reverse()).join(' '),fill:'#cbe7de'})
+  add('polygon',{points:points(high).concat(points(low).reverse()).join(' '),fill:'#8ac8b6','fill-opacity':.32})
   d.p.forEach((v,i)=>{
     const active=i>=peak&&i<peak+3
-    add('rect',{x:x(i)-step*.32,y:y(v),width:step*.64,height:y(0)-y(v),rx:3,fill:active?'#00564a':'#68ac99'})
+    add('rect',{x:x(i)-step*.32,y:y(v),width:step*.64,height:y(0)-y(v),rx:3,fill:active?'#00564a':'#4f9485'})
     if(i%(width<500?4:2)===0) text(x(i),height-8,hour(i))
   })
   add('polyline',{points:points(d.base).join(' '),fill:'none',stroke:'#223938','stroke-width':2,'stroke-dasharray':'5 4'})
@@ -58,7 +60,9 @@ function render(reset=false){
   set('pick',shift(i))
   set('count',fmt(a[i]))
   set('daytype',new Date(day+'T12:00Z').toLocaleDateString('en-US',{weekday:'long',timeZone:tz}))
-  set('difference',fmt(a[j])+' starts · '+(a[j]===a[i]?'Matches the peak':fmt(a[i]-a[j])+' below peak'))
+  set('baseline','Last 8 '+$('daytype').textContent+'s')
+  set('altTotal',fmt(a[j]))
+  set('delta',a[j]===a[i]?'Matches the peak':fmt(a[i]-a[j])+' fewer starts')
   set('issued','Issued '+label(d.issued)+' using trips through '+label(d.through))
   chart(d,i,j)
   rows('numbers',d.p.map((v,k)=>[hour(k),fmt(v),fmt(Math.max(0,v-data.radius[k]))+'–'+fmt(v+data.radius[k]),fmt(d.base[k])]))
@@ -67,9 +71,13 @@ function evidence(){
   const records=Object.fromEntries(Object.entries(data.replay).filter(([day])=>day.startsWith($('slice').value)))
   const s=stats(records,data.radius),[lo,hi]=s.interval
   set('details',s.days+' days · '+label(Object.keys(records)[0])+' to '+label(Object.keys(records).at(-1)))
-  rows('results',[['Forecast peak',fmt(s.peak)],['Weekday average',fmt(s.weekday)]])
+  rows('results',[['Forecast peak',fmt(s.peak)],['Matching days',fmt(s.weekday)]])
+  const delta=s.weekday-s.peak
+  set('verdict',s.days<28?'Short sample':lo<=0&&hi>=0?'No clear winner':delta>0?'Forecast led in this sample':'Matching days led in this sample')
+  $('intervalPlot').hidden=s.days<28
+  intervalPlot(lo,hi,delta)
   set('interval',s.days<28?'Short sample. Interpret as descriptive only.':
-    `Weekday gap minus forecast gap: ${fmt(s.weekday-s.peak)} starts. The approximate 95% block bootstrap interval runs from ${fmt(lo)} to ${fmt(hi)}.`+
+    `Matching-day gap minus forecast gap: ${fmt(s.weekday-s.peak)} starts. The approximate 95% block bootstrap interval runs from ${fmt(lo)} to ${fmt(hi)}.`+
     (lo<=0&&hi>=0?' It includes zero, so the comparison is inconclusive.':' This exploratory comparison may change in another period.'))
   const group=weekend=>stats(Object.fromEntries(Object.entries(records).filter(([day])=>
     [0,6].includes(new Date(day).getUTCDay())===weekend)),data.radius)
@@ -117,7 +125,7 @@ async function start(){
   }
   const scored=stats(data.ledger,data.radius)
   set('prospective',entries.length+' first-issued forecasts. '+(scored?
-    `${scored.days} scored days. Mean gap ${fmt(scored.peak)} vs ${fmt(scored.weekday)} for the weekday strategy.`:
+    `${scored.days} scored days. Mean gap ${fmt(scored.peak)} vs ${fmt(scored.weekday)} for the matching-day strategy.`:
     'No results yet. We score these separately when the operator publishes the monthly trips.'))
   rows('ledger',entries.map(([day,d])=>{
     const peak=best(sums(d.p))
@@ -129,7 +137,7 @@ async function start(){
   $('outlook').hidden=false
   render(true)
   evidence()
-  new ResizeObserver(()=>render()).observe($('chart'))
+  new ResizeObserver(()=>{render();evidence()}).observe($('chart'))
   $('refresh').onclick=live
   live()
   setInterval(()=>{if(!document.hidden)live()},300000)
