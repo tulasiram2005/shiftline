@@ -66,12 +66,12 @@ function render(reset=false){
   const average=key=>matching.reduce((total,[,row])=>total+sums(row[key])[i],0)/matching.length
   $('bias').hidden=matching.length!==8
   if(matching.length===8){
-    const error=Math.round(average('p')-average('actual'))
+    const error=average('p')-average('actual')
     const tag=document.createElement('b')
     tag.textContent='Recent forecast check'
     const history=document.createElement('span')
     history.textContent='For '+shift(i)+' on the last 8 '+$('daytype').textContent+'s through '+label(matching.at(-1)[0])+
-      ', the model averaged '+fmt(Math.round(average('p')))+' starts against '+fmt(Math.round(average('actual')))+
+      ', the model averaged '+fmt(average('p'))+' starts against '+fmt(average('actual'))+
       ' observed. '+(error?'It ran '+fmt(Math.abs(error))+(error<0?' low':' high')+' on average.':'The averages matched after rounding.')
     $('bias').replaceChildren(tag,history)
   }

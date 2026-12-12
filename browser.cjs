@@ -23,6 +23,7 @@ const assert=require('node:assert/strict')
   assert((await text('accuracy')).includes(fmt(metrics.coverage)))
   const day=await page.inputValue('#day')
   assert.match(await text('bias'),/observed/)
+  if(day==='2026-12-13') assert.match(await text('bias'),/950[.]5 low/)
   const p=data.ledger[day].p
   const peak=Math.max(...p.slice(2).map((v,i)=>p[i]+p[i+1]+v))
   assert.equal(await text('count'),fmt(peak))
